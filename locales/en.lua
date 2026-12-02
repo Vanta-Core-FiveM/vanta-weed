@@ -3,11 +3,15 @@ local Translations = {
         process_canceled = "Process Canceled",
         plant_has_died = "The plant has died. Press ~r~ E ~w~ to remove plant.",
         cant_place_here = "Can't Place Here",
-        not_safe_here = "It's Not Safe Here, try your house",
+        not_safe_here = "You can't grow here, find a grow spot",
         not_need_nutrition = "The Plant Does Not Need Nutrition",
         this_plant_no_longer_exists = "This plant no longer exists?",
         house_not_found = "House Not Found",
         you_dont_have_enough_resealable_bags = "You Don't Have Enough Resealable Bags",
+        building_full = "There is no room for another plant here",
+        too_many_plants = "You already have too many plants growing",
+        no_plant_nearby = "None of your plants is close enough",
+        plant_dead = "This plant is dead",
     },
     text = {
         sort = 'Sort:',
@@ -22,6 +26,12 @@ local Translations = {
         removing_the_plant = "Removing The Plant",
         stage = "Current Stage:",
         highestStage = "Harvest Stage:",
+        fed = "%{label} | Nutrition: %{before}% -> %{after}%",
+        plant_destroyed = "The plant has been destroyed",
+        destroy_plant = "Press ~r~ E ~w~ to destroy the plant.",
+    },
+    progress = {
+        cancel_hint = "[X] Cancel",
     },
 }
 
