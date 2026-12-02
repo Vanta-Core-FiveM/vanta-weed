@@ -63,3 +63,7 @@ QBWeed.Plants = {
     purplehaze = { label = 'Purple Haze 2g', item = 'weed_purplehaze', stages = QBWeed.DefaultProps, highestStage = 7 },
     whitewidow = { label = 'White Widow 2g', item = 'weed_whitewidow', stages = QBWeed.DefaultProps, highestStage = 7 },
 }
+
+Config = Config or {}
+-- vanta-target on the plants; the [E] prompt is used when it's off (UseTarget false) or missing
+Config.UseTarget = GetConvar('UseTarget', 'true') ~= 'false' and GetResourceState('vanta-target') ~= 'missing'

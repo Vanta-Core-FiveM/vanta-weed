@@ -30,6 +30,11 @@ local Translations = {
         plant_destroyed = "The plant has been destroyed",
         destroy_plant = "Press ~r~ E ~w~ to destroy the plant.",
     },
+    target = {
+        harvest = "Harvest plant",
+        remove = "Remove dead plant",
+        destroy = "Destroy plant",
+    },
     progress = {
         cancel_hint = "[X] Cancel",
     },

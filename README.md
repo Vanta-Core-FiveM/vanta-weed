@@ -7,9 +7,10 @@ Grow weed for [Vanta Core](https://github.com/Vanta-Core-FiveM/vanta-core). Fork
 - **Growing:** seven stages, from germination to ready for harvest. Plants use nutrition over time; under 50% they
   lose health, and at 0 health they die. Growth carries on while you're away and while the server is off.
 - **Feeding:** use `weed_nutrition` next to one of your plants.
-- **Harvesting:** press `E` at a ripe plant you own. You need 12-16 `empty_weed_bag`s; you get as many 2g bags of
+- **Harvesting:** at a ripe plant you own, use the vanta-target option on the plant (or press `E` with
+  `setr UseTarget false` or without vanta-target). You need 12-16 `empty_weed_bag`s; you get as many 2g bags of
   that strain and 1-2 seeds back (1-6 from a female plant). Dead plants can be removed the same way.
-- **Police** on duty can destroy any plant.
+- **Police** on duty can destroy any plant (target option or `E`).
 - **Houses:** with `QBWeed.HousePlants = true`, players can also grow inside houses from qb-houses (or a housing
   resource that sends the same client events). Off by default; see below.
 

@@ -21,18 +21,63 @@ local function drawText3D(x, y, z, text)
     ClearDrawOrigin()
 end
 
+local byId = {}      -- [plant id] = the plant's latest data (for the target options)
+
+--- What [E] / the target would do at this plant: 'harvest', 'remove', 'destroy' (police) or nil.
+--- Only decides what is shown; the server's StartTend decides again.
+local function tendKind(p)
+    if p.mine and p.health <= 0 then return 'remove' end
+    if p.mine and p.health > 0 and p.stage >= p.highestStage then return 'harvest' end
+    local job = (Core.Functions.GetPlayerData() or {}).job
+    if QBWeed.PoliceCanDestroy and job and job.name == 'police' and job.onduty then return 'destroy' end
+end
+
+local function tend(id)
+    CreateThread(function() Core.Functions.TriggerCallback('vanta-weed:server:Tend', id) end)
+end
+
+local function targetOption(id, kind, icon)
+    return {
+        icon = icon,
+        label = Lang:t('target.' .. kind),
+        canInteract = function()
+            local p = byId[id]
+            return not busy and p ~= nil and tendKind(p) == kind
+        end,
+        action = function() tend(id) end,
+    }
+end
+
+local function addTarget(id, obj)
+    if not Config.UseTarget then return end
+    exports['vanta-target']:AddTargetEntity(obj, {
+        options = {
+            targetOption(id, 'harvest', 'fas fa-cannabis'),
+            targetOption(id, 'remove', 'fas fa-trash'),
+            targetOption(id, 'destroy', 'fas fa-fire'),
+        },
+        distance = 1.5,
+    })
+end
+
 local function deleteProp(id)
     local p = props[id]
+    if p and Config.UseTarget and GetResourceState('vanta-target') == 'started' then
+        exports['vanta-target']:RemoveTargetEntity(p.obj)
+    end
     if p and DoesEntityExist(p.obj) then DeleteObject(p.obj) end
     props[id] = nil
 end
 
 --- Spawns, swaps (new stage) and removes props to match the list.
 local function sync(list)
+    if Config.UseTarget then while GetResourceState('vanta-target') ~= 'started' do Wait(100) end end
     plants = list or {}
+    byId = {}
     local seen = {}
     for _, p in ipairs(plants) do
         seen[p.id] = true
+        byId[p.id] = p
         local cfg = QBWeed.Plants[p.sort]
         local current = props[p.id]
         if cfg and (not current or current.stage ~= p.stage) then
@@ -44,6 +89,7 @@ local function sync(list)
                 FreezeEntityPosition(obj, true)
                 SetModelAsNoLongerNeeded(model)
                 props[p.id] = { obj = obj, stage = p.stage }
+                addTarget(p.id, obj)
             end
         end
     end
@@ -127,22 +173,15 @@ CreateThread(function()
                 local c = p.coords
                 drawText3D(c.x, c.y, c.z, ('%s ~g~%s~w~ [%s] | %s ~b~%d%%~w~ | %s ~b~%d%%'):format(Lang:t('text.sort'), p.label, p.gender,
                     Lang:t('text.nutrition'), p.food, Lang:t('text.health'), p.health))
-                local action
-                if p.health <= 0 then
-                    action = p.mine and Lang:t('error.plant_has_died') or nil
-                elseif p.stage >= p.highestStage then
-                    action = p.mine and Lang:t('text.harvest_plant') or nil
-                elseif QBWeed.ShowStages then
+                if p.health > 0 and p.stage < p.highestStage and QBWeed.ShowStages then
                     drawText3D(c.x, c.y, c.z - 0.1, ('%s ~b~%s~w~ %s ~b~%d%%~w~ / %s ~b~%s'):format(Lang:t('text.stage'), QBWeed.StageLabels[p.stage] or p.stage,
                         Lang:t('text.progress'), p.progress, Lang:t('text.highestStage'), QBWeed.StageLabels[p.highestStage] or p.highestStage))
                 end
-                local job = (Core.Functions.GetPlayerData() or {}).job
-                if not action and QBWeed.PoliceCanDestroy and job and job.name == 'police' and job.onduty then action = Lang:t('text.destroy_plant') end
-                if action then
-                    drawText3D(c.x, c.y, c.z + 0.2, action)
-                    if not busy and IsControlJustPressed(0, 38) then
-                        CreateThread(function() Core.Functions.TriggerCallback('vanta-weed:server:Tend', p.id) end)
-                    end
+                local kind = not Config.UseTarget and tendKind(p) -- with target the eye on the plant offers it
+                if kind then
+                    local prompt = { remove = 'error.plant_has_died', harvest = 'text.harvest_plant', destroy = 'text.destroy_plant' }
+                    drawText3D(c.x, c.y, c.z + 0.2, Lang:t(prompt[kind]))
+                    if not busy and IsControlJustPressed(0, 38) then tend(p.id) end
                 end
                 Wait(0)
             end
@@ -165,7 +204,7 @@ end)
 
 RegisterNetEvent('Vanta:Client:OnPlayerUnload', function()
     for id in pairs(props) do deleteProp(id) end
-    plants = {}
+    plants, byId = {}, {}
 end)
 
 AddEventHandler('onResourceStop', function(resource)
